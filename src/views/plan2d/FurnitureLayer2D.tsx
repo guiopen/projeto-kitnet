@@ -2,8 +2,6 @@ import type { ResolvedFurniture, ResolvedLayout } from '../../core/types';
 
 interface FurnitureLayer2DProps {
   layout: ResolvedLayout;
-  selectedId: string | null;
-  onSelect: (id: string) => void;
 }
 
 function fmt(value: number): string {
@@ -961,47 +959,14 @@ function renderFurniture(item: ResolvedFurniture, layout: ResolvedLayout) {
   }
 }
 
-export function FurnitureLayer2D({
-  layout,
-  selectedId,
-  onSelect,
-}: FurnitureLayer2DProps) {
-  const selected = selectedId ? layout.byId[selectedId] : undefined;
-
+export function FurnitureLayer2D({ layout }: FurnitureLayer2DProps) {
   return (
     <g>
-      {layout.furniture.map((item) => {
-        const isSelected = item.id === selectedId;
-        return (
-          <g
-            key={item.id}
-            data-item-id={item.id}
-            className="cursor-pointer"
-            onClick={(event) => {
-              event.stopPropagation();
-              onSelect(item.id);
-            }}
-            filter={isSelected ? 'url(#selected-glow)' : undefined}
-          >
-            {renderFurniture(item, layout)}
-          </g>
-        );
-      })}
-
-      {selected ? (
-        <rect
-          x={selected.x - 3}
-          y={selected.y - 3}
-          width={selected.width + 6}
-          height={selected.depth + 6}
-          rx={4}
-          fill="rgba(56,189,248,0.12)"
-          stroke="#0284c7"
-          strokeWidth={2.5}
-          strokeDasharray="6 4"
-          pointerEvents="none"
-        />
-      ) : null}
+      {layout.furniture.map((item) => (
+        <g key={item.id} data-item-id={item.id}>
+          {renderFurniture(item, layout)}
+        </g>
+      ))}
     </g>
   );
 }

@@ -5,8 +5,6 @@ import { DimensionsLayer2D } from './DimensionsLayer2D';
 
 interface Plan2DProps {
   layout: ResolvedLayout;
-  selectedId: string | null;
-  onSelect: (id: string) => void;
 }
 
 const PAD_LEFT = 115;
@@ -14,7 +12,7 @@ const PAD_RIGHT = 105;
 const PAD_TOP = 98;
 const PAD_BOTTOM = 105;
 
-export function Plan2D({ layout, selectedId, onSelect }: Plan2DProps) {
+export function Plan2D({ layout }: Plan2DProps) {
   const { structure: s } = layout;
   const viewBoxW = s.totalW + PAD_LEFT + PAD_RIGHT;
   const viewBoxH = s.totalH + PAD_TOP + PAD_BOTTOM;
@@ -31,10 +29,10 @@ export function Plan2D({ layout, selectedId, onSelect }: Plan2DProps) {
   }
 
   return (
-    <div className="plan-canvas-wrap flex h-full w-full items-center justify-center overflow-auto p-2 sm:p-5">
+    <div className="plan-canvas-wrap flex h-full w-full items-center justify-center overflow-auto p-[5%]">
       <svg
         id="floorplan-svg"
-        className="h-auto w-full max-w-[1100px] select-none"
+        className="h-full w-full select-none"
         viewBox={`0 0 ${viewBoxW} ${viewBoxH}`}
         xmlns="http://www.w3.org/2000/svg"
         role="img"
@@ -51,9 +49,6 @@ export function Plan2D({ layout, selectedId, onSelect }: Plan2DProps) {
             <rect width="18" height="18" fill="#f1f5f9" />
             <line x1="0" y1="0" x2="0" y2="18" stroke="#475569" strokeWidth="4" />
           </pattern>
-          <filter id="selected-glow" x="-30%" y="-30%" width="160%" height="160%">
-            <feDropShadow dx="0" dy="0" stdDeviation="3" floodColor="#0284c7" floodOpacity="0.9" />
-          </filter>
         </defs>
 
         <g
@@ -75,11 +70,7 @@ export function Plan2D({ layout, selectedId, onSelect }: Plan2DProps) {
           </g>
 
           <StructureLayer2D layout={layout} />
-          <FurnitureLayer2D
-            layout={layout}
-            selectedId={selectedId}
-            onSelect={onSelect}
-          />
+          <FurnitureLayer2D layout={layout} />
           <DimensionsLayer2D layout={layout} />
         </g>
       </svg>

@@ -10,8 +10,6 @@ import { BoxCM } from './Walls3D';
 
 interface Furniture3DProps {
   layout: ResolvedLayout;
-  selectedId: string | null;
-  onSelect: (id: string) => void;
 }
 
 interface CylCMProps {
@@ -171,44 +169,6 @@ function DeskMesh({
       castShadow
       receiveShadow
     />
-  );
-}
-
-function SelectionEdges({
-  item,
-  structure: s,
-}: {
-  item: ResolvedFurniture;
-  structure: DerivedStructure;
-}) {
-  const geometry = useMemo(() => {
-    const box = new THREE.BoxGeometry(
-      cm(item.width + 4),
-      cm(item.heightCm + 4),
-      cm(item.depth + 4),
-    );
-    const edges = new THREE.EdgesGeometry(box);
-    box.dispose();
-    return edges;
-  }, [item.width, item.heightCm, item.depth]);
-
-  useEffect(() => {
-    return () => {
-      geometry.dispose();
-    };
-  }, [geometry]);
-
-  return (
-    <lineSegments
-      geometry={geometry}
-      position={[
-        toWorldX(s, item.x + item.width / 2),
-        toWorldY(item.elevationCm + item.heightCm / 2),
-        toWorldZ(s, item.y + item.depth / 2),
-      ]}
-    >
-      <lineBasicMaterial color="#38bdf8" depthTest={false} transparent />
-    </lineSegments>
   );
 }
 
@@ -1209,11 +1169,7 @@ function renderItem(
   }
 }
 
-export function Furniture3D({
-  layout,
-  selectedId,
-  onSelect,
-}: Furniture3DProps) {
+export function Furniture3D({ layout }: Furniture3DProps) {
   const materials = useMemo(() => createMaterials(), []);
 
   useEffect(() => {
@@ -1224,30 +1180,11 @@ export function Furniture3D({
 
   return (
     <group>
-      {layout.furniture.map((item) => {
-        const isSelected = item.id === selectedId;
-        return (
-          <group
-            key={item.id}
-            onClick={(event) => {
-              event.stopPropagation();
-              onSelect(item.id);
-            }}
-            onPointerOver={(event) => {
-              event.stopPropagation();
-              document.body.style.cursor = 'pointer';
-            }}
-            onPointerOut={() => {
-              document.body.style.cursor = 'auto';
-            }}
-          >
-            {renderItem(item, layout.structure, materials)}
-            {isSelected ? (
-              <SelectionEdges item={item} structure={layout.structure} />
-            ) : null}
-          </group>
-        );
-      })}
+      {layout.furniture.map((item) => (
+        <group key={item.id}>
+          {renderItem(item, layout.structure, materials)}
+        </group>
+      ))}
     </group>
   );
 }

@@ -1,8 +1,6 @@
 export type Certainty = 'confirmed' | 'estimated';
 
-export type WallMode = 'cut' | 'full';
-
-export type ViewMode = 'split' | '2d' | '3d';
+export type ViewMode = '2d' | '3d';
 
 export type RoomId = 'banheiro' | 'corredor' | 'cozinha' | 'sala' | 'quarto';
 
