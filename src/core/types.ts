@@ -77,8 +77,10 @@ export interface StructureSpec {
   outerWallThick: number;
   floorTileCount: number;
   applianceGap: number;
+  fridgeBackMargin: number;
+  fridgeSideMargin: number;
+  washerBackMargin: number;
   muretWidth: number;
-  muretHeight: number;
   entryDoor: EntryDoorSpec;
   bathDoor: BathDoorSpec;
   roomDoor: RoomDoorSpec;

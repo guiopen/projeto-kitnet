@@ -8,7 +8,7 @@ import { View3D } from './views/view3d/View3D';
 
 const tabs: Array<{ id: ViewMode; label: string }> = [
   { id: '2d', label: 'Planta 2D' },
-  { id: '3d', label: 'Maquete 3D' },
+  { id: '3d', label: 'Explorar 3D' },
 ];
 
 export default function App() {

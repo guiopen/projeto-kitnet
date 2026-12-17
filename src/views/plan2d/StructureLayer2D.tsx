@@ -7,7 +7,6 @@ interface StructureLayer2DProps {
 const WALL = '#0f172a';
 const WINDOW = '#0284c7';
 const DOOR = '#92400e';
-const SUBTLE = '#64748b';
 
 function RoomLabel({
   x,
@@ -86,18 +85,10 @@ export function StructureLayer2D({ layout }: StructureLayer2DProps) {
       <line
         x1={0}
         y1={wallCenterY}
-        x2={s.xBathEnd}
+        x2={s.xBathEnd + s.muretWidth}
         y2={wallCenterY}
         stroke={WALL}
         strokeWidth={s.wallThick}
-      />
-      <line
-        x1={s.xBathEnd}
-        y1={wallCenterY}
-        x2={s.xBathEnd + s.muretWidth}
-        y2={wallCenterY}
-        stroke={SUBTLE}
-        strokeWidth={3.5}
       />
       <line
         x1={s.xDivWall}

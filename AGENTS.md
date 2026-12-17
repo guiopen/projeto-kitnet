@@ -14,3 +14,5 @@
 Antes de concluir qualquer alteração, execute e garanta sucesso em:
 1. `npm test` (validação de colisões AABB, limites de parede e folgas)
 2. `npm run build` (checagem TypeScript strict + bundle Vite)
+
+Sempre que terminar qualquer alteração, rode `npm run build` para manter o `dist/` atualizado; não é necessário verificar o resultado do build, apenas executá-lo.

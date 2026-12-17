@@ -21,10 +21,18 @@ function renderFurniture(item: ResolvedFurniture, layout: ResolvedLayout) {
         radius: number;
         innerRadius: number;
       };
+      const cooktop = meta.cooktop as {
+        widthX: number;
+        depthY: number;
+        marginFromEnd: number;
+        burners: Array<{ dx: number; radius: number }>;
+      };
       const cx = x + sink.offsetX;
       const cy = y + sink.offsetY;
       const bx = x + w / 2;
       const by = y + d / 2;
+      const ctX = x + (w - cooktop.widthX) / 2;
+      const ctY = y + d - cooktop.marginFromEnd - cooktop.depthY;
       return (
         <>
           <rect
@@ -102,6 +110,48 @@ function renderFurniture(item: ResolvedFurniture, layout: ResolvedLayout) {
           >
             {fmt(d)}×{fmt(w)}
           </text>
+
+          <rect
+            x={ctX}
+            y={ctY}
+            width={cooktop.widthX}
+            height={cooktop.depthY}
+            rx={3}
+            fill="#1e293b"
+            stroke="#0f172a"
+            strokeWidth={1.5}
+          />
+          {cooktop.burners.map((burner) => (
+            <circle
+              key={burner.dx}
+              cx={ctX + burner.dx}
+              cy={ctY + cooktop.depthY / 2}
+              r={burner.radius}
+              fill="none"
+              stroke="#f8fafc"
+              strokeWidth={1.6}
+            />
+          ))}
+          <text
+            x={x + w + 6}
+            y={ctY + 12}
+            fill="#0f172a"
+            textAnchor="start"
+            fontSize={10}
+            fontWeight={700}
+          >
+            Cooktop 2b
+          </text>
+          <text
+            x={x + w + 6}
+            y={ctY + 24}
+            fill="#059669"
+            textAnchor="start"
+            fontSize={9.5}
+            fontWeight={600}
+          >
+            {fmt(cooktop.widthX)}×{fmt(cooktop.depthY)}
+          </text>
         </>
       );
     }
@@ -160,13 +210,23 @@ function renderFurniture(item: ResolvedFurniture, layout: ResolvedLayout) {
           />
           <text
             x={x + w / 2}
-            y={y + d / 2 + 3.5}
+            y={y + d / 2 - 2}
             fill="#78350f"
             textAnchor="middle"
             fontSize={9.5}
             fontWeight={700}
           >
-            Sapateira {fmt(w)}×{fmt(d)}
+            Sapateira
+          </text>
+          <text
+            x={x + w / 2}
+            y={y + d / 2 + 9}
+            fill="#78350f"
+            textAnchor="middle"
+            fontSize={9}
+            fontWeight={600}
+          >
+            {fmt(w)}×{fmt(d)}
           </text>
         </>
       );
@@ -300,16 +360,7 @@ function renderFurniture(item: ResolvedFurniture, layout: ResolvedLayout) {
       );
     }
 
-    case 'cooktopCounter': {
-      const cooktop = meta.cooktop as {
-        insetX: number;
-        insetY: number;
-        widthX: number;
-        depthY: number;
-        burners: Array<{ dx: number; radius: number }>;
-      };
-      const ctX = x + cooktop.insetX;
-      const ctY = y + cooktop.insetY;
+    case 'cooktopCounter':
       return (
         <>
           <rect
@@ -322,50 +373,28 @@ function renderFurniture(item: ResolvedFurniture, layout: ResolvedLayout) {
             stroke="#334155"
             strokeWidth={2}
           />
-          <rect
-            x={ctX}
-            y={ctY}
-            width={cooktop.widthX}
-            height={cooktop.depthY}
-            rx={3}
-            fill="#1e293b"
-            stroke="#0f172a"
-            strokeWidth={1.5}
-          />
-          {cooktop.burners.map((burner) => (
-            <circle
-              key={burner.dx}
-              cx={ctX + burner.dx}
-              cy={ctY + cooktop.depthY / 2}
-              r={burner.radius}
-              fill="none"
-              stroke="#f8fafc"
-              strokeWidth={1.6}
-            />
-          ))}
           <text
-            x={x + w + 6}
-            y={y + 17}
+            x={x + w / 2}
+            y={y + d / 2 - 3}
             fill="#0f172a"
-            textAnchor="start"
+            textAnchor="middle"
             fontSize={10}
             fontWeight={700}
           >
-            Cooktop 2b
+            Balcão
           </text>
           <text
-            x={x + w + 6}
-            y={y + 29}
+            x={x + w / 2}
+            y={y + d / 2 + 9}
             fill="#059669"
-            textAnchor="start"
+            textAnchor="middle"
             fontSize={9.5}
             fontWeight={600}
           >
-            {fmt(d)}×{fmt(w)} ({fmt(cooktop.depthY)}×{fmt(cooktop.widthX)})
+            {fmt(d)}×{fmt(w)}
           </text>
         </>
       );
-    }
 
     case 'washer':
       return (
@@ -391,7 +420,7 @@ function renderFurniture(item: ResolvedFurniture, layout: ResolvedLayout) {
           />
           <text
             x={x + w / 2 - 2}
-            y={y + d / 2 - 11}
+            y={y + d / 2 - 14}
             fill="#0c4a6e"
             textAnchor="middle"
             fontSize={11}
@@ -401,20 +430,30 @@ function renderFurniture(item: ResolvedFurniture, layout: ResolvedLayout) {
           </text>
           <text
             x={x + w / 2 - 2}
-            y={y + d / 2 + 2}
+            y={y + d / 2 - 2}
             fill="#0369a1"
             textAnchor="middle"
-            fontSize={9.5}
+            fontSize={8.5}
             fontWeight={600}
           >
-            WD7000 15kg
+            Eco Bubble
           </text>
           <text
             x={x + w / 2 - 2}
-            y={y + d / 2 + 15}
+            y={y + d / 2 + 9}
             fill="#0369a1"
             textAnchor="middle"
-            fontSize={9.5}
+            fontSize={9}
+            fontWeight={600}
+          >
+            8.5kg
+          </text>
+          <text
+            x={x + w / 2 - 2}
+            y={y + d / 2 + 21}
+            fill="#0369a1"
+            textAnchor="middle"
+            fontSize={9}
             fontWeight={600}
           >
             {fmt(d)} × {fmt(w)}

@@ -19,9 +19,11 @@ export const structure: StructureSpec = {
   cutWallH: 110,
   outerWallThick: 10,
   floorTileCount: 9,
-  applianceGap: 4,
+  applianceGap: 5,
+  fridgeBackMargin: 3,
+  fridgeSideMargin: 3,
+  washerBackMargin: 5,
   muretWidth: 68,
-  muretHeight: 110,
   entryDoor: {
     width: 80,
     height: 210,

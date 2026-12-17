@@ -69,18 +69,27 @@ export const furnitureSpecs: FurnitureSpec[] = [
     label: 'Sapateira',
     room: 'corredor',
     category: 'movel',
-    width: 85,
+    width: (85 * 2) / 3,
     depth: 22,
-    heightCm: 95,
+    heightCm: 47.5,
     color: '#b08968',
     meta: {
-      leftOffset: 72,
       topThickness: 3,
+      referenceWidth: 85,
+      bathroomShift: 10,
     },
-    place: ({ structure, self }) => ({
-      x: Number(self.meta.leftOffset ?? 0),
-      y: structure.totalH - self.depth,
-    }),
+    place: ({ structure, self }) => {
+      const referenceWidth = Number(self.meta.referenceWidth ?? self.width);
+      const bathroomShift = Number(self.meta.bathroomShift ?? 0);
+      return {
+        x:
+          structure.xBathEnd +
+          structure.muretWidth -
+          referenceWidth -
+          bathroomShift,
+        y: structure.totalH - self.depth,
+      };
+    },
   },
   {
     id: 'fridge',
@@ -99,60 +108,49 @@ export const furnitureSpecs: FurnitureSpec[] = [
       handleBottomHeight: 16,
     },
     place: ({ structure, self }) => ({
-      x: structure.xBathEnd,
-      y: structure.wallFridgeInternal - self.depth,
+      x: structure.xBathEnd + structure.fridgeBackMargin,
+      y:
+        structure.wallFridgeInternal -
+        structure.fridgeSideMargin -
+        self.depth,
     }),
   },
   {
     id: 'washer',
-    label: 'Lava e Seca Samsung WD7000',
+    label: 'Lava e Seca Samsung Eco Bubble 8.5kg',
     room: 'cozinha',
     category: 'eletrodomestico',
-    width: 81.1,
-    depth: 68.6,
-    heightCm: 99,
+    width: 64,
+    depth: 60,
+    heightCm: 85,
     color: '#f8fafc',
     meta: {
-      panelY: 80,
+      panelY: 66,
       panelHeight: 16,
-      doorY: 46,
-      doorRadius: 22,
+      doorY: 38,
+      doorRadius: 20,
       doorThickness: 4,
     },
     place: ({ structure, resolved, self }) => {
       const fridge = item('fridge', { structure, resolved, self });
       return {
-        x: structure.xBathEnd,
+        x: structure.xBathEnd + structure.washerBackMargin,
         y: fridge.y - structure.applianceGap - self.depth,
       };
     },
   },
   {
     id: 'cooktopCounter',
-    label: 'Balcão com cooktop 2 bocas',
+    label: 'Balcão da cozinha',
     room: 'cozinha',
     category: 'fixo',
     width: 60,
-    depth: 40,
+    depth: 42.9,
     heightCm: 88,
     color: '#f8fafc',
     meta: {
       counterHeight: 86,
       countertopThickness: 3,
-      cooktop: {
-        insetX: 5,
-        insetY: 5,
-        widthX: 50,
-        depthY: 30,
-        thickness: 1.5,
-        baseHeight: 89,
-        burnerBaseHeight: 90.5,
-        burnerHeight: 0.8,
-        burners: [
-          { dx: 14, radius: 7 },
-          { dx: 36, radius: 8.5 },
-        ],
-      },
     },
     place: ({ structure }) => ({ x: structure.xBathEnd, y: 0 }),
   },
@@ -169,6 +167,17 @@ export const furnitureSpecs: FurnitureSpec[] = [
       baseInset: 18,
       baseHeight: 88,
       topThickness: 4,
+      cooktop: {
+        widthX: 50,
+        depthY: 30,
+        marginFromEnd: 10,
+        thickness: 1.5,
+        burnerHeight: 0.8,
+        burners: [
+          { dx: 14, radius: 7 },
+          { dx: 36, radius: 8.5 },
+        ],
+      },
       sink: {
         offsetX: 28,
         offsetY: 28,
