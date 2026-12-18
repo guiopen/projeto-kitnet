@@ -1888,7 +1888,7 @@ function renderItem(
           {/* notebook */}
           <RBoxCM
             structure={s}
-            x={x + 48}
+            x={x + 34}
             y={topY + topThickness - 0.2}
             z={y + 16}
             w={38}
@@ -1899,7 +1899,7 @@ function renderItem(
           />
           <RBoxCM
             structure={s}
-            x={x + 56}
+            x={x + 42}
             y={topY + topThickness + 1.1}
             z={y + 19}
             w={22}
@@ -1911,7 +1911,7 @@ function renderItem(
           />
           <group
             position={[
-              toWorldX(s, x + 67),
+              toWorldX(s, x + 53),
               toWorldY(topY + topThickness + 11.4),
               toWorldZ(s, y + 17.5),
             ]}
@@ -1933,7 +1933,7 @@ function renderItem(
           {/* caneca e livros */}
           <CylCM
             structure={s}
-            cx={x + 30}
+            cx={x + 16}
             y={topY + topThickness}
             cz={y + 28}
             rTop={3.6}
@@ -1944,7 +1944,7 @@ function renderItem(
           />
           <RBoxCM
             structure={s}
-            x={x + 94}
+            x={x + 80}
             y={topY + topThickness}
             z={y + 25}
             w={18}
@@ -1955,7 +1955,7 @@ function renderItem(
           />
           <RBoxCM
             structure={s}
-            x={x + 95.2}
+            x={x + 81.2}
             y={topY + topThickness + 2.6}
             z={y + 26}
             w={16}
