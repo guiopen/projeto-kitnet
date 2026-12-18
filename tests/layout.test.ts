@@ -62,23 +62,50 @@ describe('Kitnet Gui e Nicole — validação geométrica', () => {
     const sofa = layout.byId.sofa;
     const table = layout.byId.rollingTable;
     const island = layout.byId.island;
-    expect(sofa.x - (table.x + table.width)).toBeCloseTo(20, 5);
-    expect(table.x - (island.x + island.width)).toBeCloseTo(53, 5);
+    expect(sofa.x - (table.x + table.width)).toBeCloseTo(-20, 5);
+    expect(table.x - (island.x + island.width)).toBeCloseTo(93, 5);
     const clearance = layout.clearances.find((c) => c.id === 'table-sofa');
-    expect(clearance?.valueCm).toBeCloseTo(20, 5);
+    expect(clearance?.valueCm).toBeCloseTo(-20, 5);
     const islandTable = layout.clearances.find((c) => c.id === 'island-table');
-    expect(islandTable?.valueCm).toBeCloseTo(53, 5);
+    expect(islandTable?.valueCm).toBeCloseTo(93, 5);
+  });
+
+  it('kitchen countertop na altura da ilha com micro-ondas e air fryer', () => {
+    const top = layout.byId.kitchenCountertop;
+    const island = layout.byId.island;
+    const washer = layout.byId.washer;
+    const gaveteiro = layout.byId.cooktopCounter;
+    const microwave = layout.byId.microwave;
+    const airFryer = layout.byId.airFryer;
+    expect(top.elevationCm + top.heightCm).toBeCloseTo(island.heightCm, 5);
+    expect(gaveteiro.category).toBe('movel');
+    expect(gaveteiro.heightCm).toBeCloseTo(88, 5);
+    expect(top.x).toBeLessThanOrEqual(Math.min(washer.x, gaveteiro.x));
+    expect(top.y).toBeLessThanOrEqual(Math.min(washer.y, gaveteiro.y));
+    expect(top.x + top.width).toBeGreaterThanOrEqual(
+      Math.max(washer.x + washer.width, gaveteiro.x + gaveteiro.width),
+    );
+    expect(top.y + top.depth).toBeGreaterThanOrEqual(
+      Math.max(washer.y + washer.depth, gaveteiro.y + gaveteiro.depth),
+    );
+    for (const appliance of [microwave, airFryer]) {
+      expect(appliance.elevationCm).toBeCloseTo(island.heightCm, 5);
+      expect(appliance.x).toBeGreaterThanOrEqual(top.x);
+      expect(appliance.y).toBeGreaterThanOrEqual(top.y);
+      expect(appliance.x + appliance.width).toBeLessThanOrEqual(top.x + top.width);
+      expect(appliance.y + appliance.depth).toBeLessThanOrEqual(top.y + top.depth);
+    }
   });
 
   it('bedroom chair margin', () => {
     const desk = layout.byId.desk;
     const chair = layout.byId.deskChair;
-    const meta = desk.meta as { mainWidth: number; mainDepth: number; extWidth: number };
-    const margin = chair.y - (desk.y + meta.mainDepth);
+    expect(desk.width).toBeCloseTo(120, 5);
+    expect(desk.depth).toBeCloseTo(45, 5);
+    const margin = chair.y - (desk.y + desk.depth);
     expect(margin).toBeCloseTo(10, 5);
-    const mainX = desk.x + desk.width - meta.mainWidth;
     const chairCenterX = chair.x + chair.width / 2;
-    expect(chairCenterX).toBeCloseTo(mainX + meta.mainWidth / 2, 5);
+    expect(chairCenterX).toBeCloseTo(desk.x + desk.width / 2, 5);
   });
 
   it('sapateira mais baixa e estreita, deslocada para o banheiro', () => {
@@ -113,7 +140,7 @@ describe('Kitnet Gui e Nicole — validação geométrica', () => {
     const table = modified.byId.rollingTable;
     expect(sofa.width).toBe(90);
     expect(sofa.x).toBeCloseTo(layout.structure.xDivWall - 90, 5);
-    expect(sofa.x - (table.x + table.width)).toBeCloseTo(20, 5);
+    expect(sofa.x - (table.x + table.width)).toBeCloseTo(-20, 5);
     expect(table.x).toBeCloseTo(layout.byId.rollingTable.x - 5, 5);
     expect(table.y + table.depth / 2).toBeCloseTo(sofa.y + sofa.depth / 2, 5);
     expect(
@@ -124,11 +151,11 @@ describe('Kitnet Gui e Nicole — validação geométrica', () => {
   it('computed clearances refletem os dados resolvidos', () => {
     const byId = Object.fromEntries(layout.clearances.map((c) => [c.id, c]));
     expect(byId['island-living'].valueCm).toBeCloseTo(128, 5);
-    expect(byId['bedroom-center'].valueCm).toBeCloseTo(170, 5);
+    expect(byId['bedroom-center'].valueCm).toBeCloseTo(180, 5);
     expect(byId['corridor-shoe'].valueCm).toBeCloseTo(78, 5);
     expect(byId['kitchen-counter-gap'].valueCm).toBeCloseTo(5, 5);
     expect(byId['island-passage'].valueCm).toBeCloseTo(85, 5);
-    expect(byId['bedroom-passage'].valueCm).toBeGreaterThan(60);
-    expect(byId['bedroom-passage'].valueCm).toBeLessThan(65);
+    expect(byId['bedroom-passage'].valueCm).toBeGreaterThan(55);
+    expect(byId['bedroom-passage'].valueCm).toBeLessThan(60);
   });
 });

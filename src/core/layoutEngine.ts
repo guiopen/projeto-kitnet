@@ -155,20 +155,14 @@ function computeClearances(
   }
 
   if (bed && desk) {
-    const meta = desk.meta as {
-      mainWidth: number;
-      mainDepth: number;
-      extWidth: number;
-      rMain: number;
-    };
-    const deskMainX = desk.x + meta.extWidth;
+    const radius = Number((desk.meta as { cornerRadius?: number }).cornerRadius ?? 0);
     const px1 = bed.x + bed.width;
     const py1 = bed.y;
-    const arcCenterX = deskMainX + meta.rMain;
-    const arcCenterY = desk.y + meta.mainDepth - meta.rMain;
+    const arcCenterX = desk.x + radius;
+    const arcCenterY = desk.y + desk.depth - radius;
     const distanceToCenter = Math.hypot(arcCenterX - px1, arcCenterY - py1);
-    const passage = distanceToCenter - meta.rMain;
-    const ratio = (distanceToCenter - meta.rMain) / distanceToCenter;
+    const passage = distanceToCenter - radius;
+    const ratio = (distanceToCenter - radius) / distanceToCenter;
     const px2 = px1 + (arcCenterX - px1) * ratio;
     const py2 = py1 + (arcCenterY - py1) * ratio;
     clearances.push({
@@ -184,16 +178,14 @@ function computeClearances(
   }
 
   if (desk && wardrobe) {
-    const meta = desk.meta as { mainWidth: number; mainDepth: number; extWidth: number };
-    const deskMainX = desk.x + meta.extWidth;
-    const freeMiddle = wardrobe.y - (desk.y + meta.mainDepth);
-    const x = deskMainX + 10;
+    const freeMiddle = wardrobe.y - (desk.y + desk.depth);
+    const x = desk.x + desk.width / 2;
     clearances.push({
       id: 'bedroom-center',
       label: `Livre: ${round(freeMiddle)} cm`,
       valueCm: freeMiddle,
       x1: x,
-      y1: desk.y + meta.mainDepth + 8,
+      y1: desk.y + desk.depth + 8,
       x2: x,
       y2: wardrobe.y - 8,
       certain: true,

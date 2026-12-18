@@ -141,18 +141,67 @@ export const furnitureSpecs: FurnitureSpec[] = [
   },
   {
     id: 'cooktopCounter',
-    label: 'Balcão da cozinha',
+    label: 'Gaveteiro da cozinha',
     room: 'cozinha',
-    category: 'fixo',
+    category: 'movel',
     width: 60,
     depth: 42.9,
     heightCm: 88,
     color: '#f8fafc',
-    meta: {
-      counterHeight: 86,
-      countertopThickness: 3,
-    },
+    meta: {},
     place: ({ structure }) => ({ x: structure.xBathEnd, y: 0 }),
+  },
+  {
+    id: 'kitchenCountertop',
+    label: 'Bancada de granito da cozinha',
+    room: 'cozinha',
+    category: 'fixo',
+    width: 69,
+    depth: 107.9,
+    elevationCm: 88,
+    heightCm: 4,
+    color: '#94a3b8',
+    meta: {},
+    place: ({ structure }) => ({ x: structure.xBathEnd, y: 0 }),
+  },
+  {
+    id: 'microwave',
+    label: 'Micro-ondas',
+    room: 'cozinha',
+    category: 'eletrodomestico',
+    width: 38,
+    depth: 48,
+    elevationCm: 92,
+    heightCm: 28,
+    color: '#d4d4d8',
+    meta: {},
+    place: ({ structure, resolved, self }) => {
+      const top = item('kitchenCountertop', { structure, resolved, self });
+      const washer = item('washer', { structure, resolved, self });
+      return {
+        x: top.x + (top.width - self.width) / 2,
+        y: washer.y + (washer.depth - self.depth) / 2,
+      };
+    },
+  },
+  {
+    id: 'airFryer',
+    label: 'Air fryer',
+    room: 'cozinha',
+    category: 'eletrodomestico',
+    width: 30,
+    depth: 30,
+    elevationCm: 92,
+    heightCm: 36,
+    color: '#334155',
+    meta: {},
+    place: ({ structure, resolved, self }) => {
+      const counter = item('cooktopCounter', { structure, resolved, self });
+      return {
+        x: counter.x + (counter.width - self.width) / 2,
+        y: counter.y + (counter.depth - self.depth) / 2,
+      };
+    },
   },
   {
     id: 'island',
@@ -183,6 +232,7 @@ export const furnitureSpecs: FurnitureSpec[] = [
         offsetY: 28,
         radius: 19,
         innerRadius: 15,
+        bowlDepth: 18,
         rimHeight: 1.5,
         innerHeight: 1,
         faucet: { offsetY: 8, radiusTop: 2, radiusBottom: 2.5, height: 24 },
@@ -259,9 +309,9 @@ export const furnitureSpecs: FurnitureSpec[] = [
     width: 85,
     depth: 180,
     heightCm: 82,
-    color: '#4f46e5',
+    color: '#cbb89f',
     meta: {
-      cushionColor: '#6366f1',
+      cushionColor: '#d8c7b0',
       legHeight: 8,
       baseHeight: 34,
       baseY: 8,
@@ -288,9 +338,10 @@ export const furnitureSpecs: FurnitureSpec[] = [
     width: 55,
     depth: 190,
     heightCm: 74,
-    color: '#facc15',
+    color: '#b08968',
+    allowOverlapWith: ['sofa'],
     meta: {
-      gapFromSofa: 20,
+      gapFromSofa: -20,
       topY: 71,
       topThickness: 3.5,
       stringerY: 67,
@@ -405,23 +456,17 @@ export const furnitureSpecs: FurnitureSpec[] = [
     label: 'Bancada de trabalho',
     room: 'quarto',
     category: 'movel',
-    width: 150,
-    depth: 55,
+    width: 120,
+    depth: 45,
     heightCm: 74,
     color: '#e0f2fe',
     meta: {
-      mainWidth: 100,
-      mainDepth: 55,
-      extWidth: 50,
-      extDepth: 30,
-      rMain: 16,
-      rExt: 12,
+      cornerRadius: 3,
       topY: 71,
       topThickness: 3.5,
       legRadius: 2,
       legHeight: 71,
       legInset: 6,
-      extLegInsetY: 8,
     },
     place: ({ structure, self }) => ({
       x: structure.xEnd - self.width,
@@ -457,13 +502,10 @@ export const furnitureSpecs: FurnitureSpec[] = [
     },
     place: ({ structure, resolved, self }) => {
       const desk = item('desk', { structure, resolved, self });
-      const meta = desk.meta as { mainWidth: number; mainDepth: number };
-      const mainX = desk.x + (desk.width - meta.mainWidth);
-      const centerX = mainX + meta.mainWidth / 2;
       const margin = (self.meta as { marginFromDesk?: number }).marginFromDesk ?? 10;
       return {
-        x: centerX - self.width / 2,
-        y: desk.y + meta.mainDepth + margin,
+        x: desk.x + (desk.width - self.width) / 2,
+        y: desk.y + desk.depth + margin,
       };
     },
   },

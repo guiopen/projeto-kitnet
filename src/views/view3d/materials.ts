@@ -112,6 +112,7 @@ export interface SceneMaterials {
   fabricSofaCushion: THREE.MeshStandardMaterial;
   fabricPillow: THREE.MeshStandardMaterial;
   fabricBlanket: THREE.MeshStandardMaterial;
+  fabricBedBlanket: THREE.MeshStandardMaterial;
   fabricSheet: THREE.MeshStandardMaterial;
   fabricPillowWhite: THREE.MeshStandardMaterial;
   fabricChair: THREE.MeshStandardMaterial;
@@ -126,7 +127,6 @@ export interface SceneMaterials {
   potWhite: THREE.MeshStandardMaterial;
   potTerracotta: THREE.MeshStandardMaterial;
   soil: THREE.MeshStandardMaterial;
-  tableMustard: THREE.MeshPhysicalMaterial;
   mirrorFrameDark: THREE.MeshStandardMaterial;
 
   exteriorSky: THREE.MeshBasicMaterial;
@@ -186,10 +186,11 @@ export function getSceneMaterials(s: DerivedStructure): SceneMaterials {
   configureRepeat(t.whiteExterior, 4, 1);
   configureRepeat(t.bluePaintExterior, 3, 1);
 
-  const sofa = fabricMaterial('#4c5772', 71, { repeat: 5 });
-  const sofaCushion = fabricMaterial('#58637f', 72, { repeat: 4 });
+  const sofa = fabricMaterial('#cbb89f', 71, { repeat: 5 });
+  const sofaCushion = fabricMaterial('#d8c7b0', 72, { repeat: 4 });
   const pillow = fabricMaterial('#c2aa85', 73, { repeat: 3 });
   const blanket = fabricMaterial('#3d4964', 74, { repeat: 4 });
+  const bedBlanket = fabricMaterial('#2c2f35', 78, { repeat: 4 });
   const sheet = fabricMaterial('#ece8e0', 75, { repeat: 5 });
   const pillowWhite = fabricMaterial('#f3f0ea', 76, { repeat: 3 });
   const chair = fabricMaterial('#3a3f46', 77, { repeat: 4 });
@@ -409,6 +410,7 @@ export function getSceneMaterials(s: DerivedStructure): SceneMaterials {
       roughness: 0.24,
       metalness: 0.82,
       envMapIntensity: 1.15,
+      side: THREE.DoubleSide,
     }),
     kitchenTile: new THREE.MeshPhysicalMaterial({
       map: t.kitchenTile.map,
@@ -467,6 +469,7 @@ export function getSceneMaterials(s: DerivedStructure): SceneMaterials {
     fabricSofaCushion: sofaCushion.material,
     fabricPillow: pillow.material,
     fabricBlanket: blanket.material,
+    fabricBedBlanket: bedBlanket.material,
     fabricSheet: sheet.material,
     fabricPillowWhite: pillowWhite.material,
     fabricChair: chair.material,
@@ -535,14 +538,6 @@ export function getSceneMaterials(s: DerivedStructure): SceneMaterials {
       color: 0x3a2a1d,
       roughness: 0.95,
       metalness: 0,
-    }),
-    tableMustard: new THREE.MeshPhysicalMaterial({
-      color: 0xc2921f,
-      roughness: 0.38,
-      metalness: 0.02,
-      clearcoat: 0.35,
-      clearcoatRoughness: 0.28,
-      envMapIntensity: 0.7,
     }),
     mirrorFrameDark: new THREE.MeshStandardMaterial({
       map: t.woodMahogany.map,

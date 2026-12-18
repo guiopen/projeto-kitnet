@@ -612,9 +612,9 @@ export function makeGraniteTextures(variant: 'dark' | 'bath'): GraniteTextures {
   const palette =
     variant === 'dark'
       ? ['#121416', '#1e2225', '#34393d', '#555b60', '#868b8f', '#b7b9ba', '#e2e0db', '#6f6a61']
-      : ['#2c2824', '#403a34', '#5b5349', '#7b7265', '#a19788', '#c9bfaf', '#e5ddcf', '#8c8374'];
+      : ['#ffffff', '#f2f3f3', '#e3e5e6', '#d4d7d9', '#c2c6c9', '#a9adb1', '#8c9196', '#555a5f'];
 
-  ctx.fillStyle = variant === 'dark' ? '#3f4346' : '#71695e';
+  ctx.fillStyle = variant === 'dark' ? '#3f4346' : '#eeeeec';
   ctx.fillRect(0, 0, size, size);
   bctx.fillStyle = '#909090';
   bctx.fillRect(0, 0, size, size);

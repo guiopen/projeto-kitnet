@@ -56,130 +56,56 @@ function CurvedTube({
   );
 }
 
-function Burner({
-  s,
-  mats,
-  cx,
-  y,
-  cz,
-  radius,
-}: {
-  s: DerivedStructure;
-  mats: Materials;
-  cx: number;
-  y: number;
-  cz: number;
-  radius: number;
-}) {
-  return (
-    <group>
-      <mesh
-        position={[toWorldX(s, cx), toWorldY(y + 0.9), toWorldZ(s, cz)]}
-        rotation={[Math.PI / 2, 0, 0]}
-        castShadow={false}
-      >
-        <torusGeometry args={[cm(radius), cm(0.7), 8, 28]} />
-        <primitive object={mats.metalBlack} attach="material" />
-      </mesh>
-      <mesh
-        position={[toWorldX(s, cx), toWorldY(y + 0.75), toWorldZ(s, cz)]}
-        rotation={[Math.PI / 2, 0, 0]}
-        castShadow={false}
-      >
-        <torusGeometry args={[cm(radius * 0.55), cm(0.55), 8, 24]} />
-        <primitive object={mats.metalBlack} attach="material" />
-      </mesh>
-      <CylCM
-        structure={s}
-        cx={cx}
-        y={y + 0.4}
-        cz={cz}
-        rTop={radius * 0.42}
-        rBot={radius * 0.45}
-        h={1.1}
-        material={mats.metalDark}
-        segs={20}
-        castShadow={false}
-      />
-      {[0, Math.PI / 2, Math.PI / 4, -Math.PI / 4].map((angle, index) => (
-        <mesh
-          key={index}
-          position={[
-            toWorldX(s, cx),
-            toWorldY(y + 2.1),
-            toWorldZ(s, cz),
-          ]}
-          rotation={[0, -angle, 0]}
-          castShadow={false}
-        >
-          <boxGeometry
-            args={[cm(radius * 2 + 4), cm(1.1), cm(1.2)]}
-          />
-          <primitive object={mats.metalBlack} attach="material" />
-        </mesh>
-      ))}
-    </group>
-  );
-}
-
-function DeskMesh({
+function IslandTopMesh({
   item,
   structure: s,
   material,
+  baseHeight,
+  thickness,
+  hole,
 }: {
   item: ResolvedFurniture;
   structure: DerivedStructure;
   material: THREE.Material;
+  baseHeight: number;
+  thickness: number;
+  hole: { cx: number; cz: number; radius: number };
 }) {
-  const meta = item.meta as {
-    mainWidth: number;
-    mainDepth: number;
-    extWidth: number;
-    extDepth: number;
-    rMain: number;
-    rExt: number;
-    topY: number;
-    topThickness: number;
-  };
-
   const geometry = useMemo(() => {
-    const mainX = item.x + item.width - meta.mainWidth;
-    const extX = item.x;
-    const xEnd = item.x + item.width;
-    const y0 = item.y;
-    const mainBottom = y0 + meta.mainDepth;
-    const extDepth = meta.extDepth;
+    const { x, y, width: w, depth: d } = item;
+    const r = 0.9;
     const shape = new THREE.Shape();
-
-    shape.moveTo(cm(extX), -cm(y0));
-    shape.lineTo(cm(xEnd), -cm(y0));
-    shape.lineTo(cm(xEnd), -cm(mainBottom));
-    shape.lineTo(cm(mainX + meta.rMain), -cm(mainBottom));
-    shape.quadraticCurveTo(
-      cm(mainX),
-      -cm(mainBottom),
-      cm(mainX),
-      -cm(mainBottom - meta.rMain),
-    );
-    shape.lineTo(cm(mainX), -cm(y0 + extDepth));
-    shape.lineTo(cm(extX + meta.rExt), -cm(y0 + extDepth));
-    shape.quadraticCurveTo(
-      cm(extX),
-      -cm(y0 + extDepth),
-      cm(extX),
-      -cm(y0 + extDepth - meta.rExt),
-    );
+    shape.moveTo(cm(x + r), -cm(y));
+    shape.lineTo(cm(x + w - r), -cm(y));
+    shape.quadraticCurveTo(cm(x + w), -cm(y), cm(x + w), -cm(y + r));
+    shape.lineTo(cm(x + w), -cm(y + d - r));
+    shape.quadraticCurveTo(cm(x + w), -cm(y + d), cm(x + w - r), -cm(y + d));
+    shape.lineTo(cm(x + r), -cm(y + d));
+    shape.quadraticCurveTo(cm(x), -cm(y + d), cm(x), -cm(y + d - r));
+    shape.lineTo(cm(x), -cm(y + r));
+    shape.quadraticCurveTo(cm(x), -cm(y), cm(x + r), -cm(y));
     shape.closePath();
 
+    const holePath = new THREE.Path();
+    holePath.absarc(
+      cm(hole.cx),
+      -cm(hole.cz),
+      cm(hole.radius),
+      0,
+      Math.PI * 2,
+      true,
+    );
+    shape.holes.push(holePath);
+
     return new THREE.ExtrudeGeometry(shape, {
-      depth: cm(meta.topThickness),
+      depth: cm(thickness),
       bevelEnabled: true,
       bevelThickness: 0.004,
       bevelSize: 0.004,
       bevelSegments: 2,
-      curveSegments: 16,
+      curveSegments: 32,
     });
-  }, [item.x, item.y, item.width, meta]);
+  }, [item, thickness, hole.cx, hole.cz, hole.radius]);
 
   useEffect(() => () => geometry.dispose(), [geometry]);
 
@@ -188,7 +114,7 @@ function DeskMesh({
       geometry={geometry}
       material={material}
       rotation={[-Math.PI / 2, 0, 0]}
-      position={[toWorldX(s, 0), cm(meta.topY), toWorldZ(s, 0)]}
+      position={[toWorldX(s, 0), cm(baseHeight), toWorldZ(s, 0)]}
       castShadow
       receiveShadow
     />
@@ -880,9 +806,7 @@ function renderItem(
     }
 
     case 'cooktopCounter': {
-      const counterH = meta.counterHeight as number;
-      const topT = meta.countertopThickness as number;
-      const frontZ = y + d;
+      const frontX = x + w;
       const drawerHeights = [23.5, 23.5, 23.5];
       return (
         <>
@@ -893,21 +817,10 @@ function renderItem(
             y={6}
             z={y + 1}
             w={w - 2}
-            h={counterH - 6}
+            h={item.heightCm - 6}
             d={d - 2}
             radius={1.2}
             material={mats.whiteEnamel}
-          />
-          <RBoxCM
-            structure={s}
-            x={x}
-            y={counterH}
-            z={y}
-            w={w}
-            h={topT}
-            d={d}
-            radius={0.8}
-            material={mats.graniteDark}
           />
           {drawerHeights.map((dh, index) => {
             const dy = 10 + index * 25;
@@ -915,23 +828,23 @@ function renderItem(
               <group key={index}>
                 <RBoxCM
                   structure={s}
-                  x={x + 3}
+                  x={frontX - 1}
                   y={dy}
-                  z={frontZ - 0.2}
-                  w={w - 6}
+                  z={y + 3}
+                  w={2.4}
                   h={dh}
-                  d={2.4}
+                  d={d - 6}
                   radius={0.8}
                   material={mats.whiteEnamel}
                 />
                 <BoxCM
                   structure={s}
-                  x={x + w / 2 - 14}
+                  x={frontX + 1.4}
                   y={dy + dh - 5}
-                  z={frontZ + 2.2}
-                  w={28}
+                  z={y + d / 2 - 14}
+                  w={2}
                   h={1.6}
-                  d={2.2}
+                  d={28}
                   material={mats.chrome}
                   castShadow={false}
                 />
@@ -942,12 +855,136 @@ function renderItem(
       );
     }
 
+    case 'kitchenCountertop': {
+      return (
+        <RBoxCM
+          structure={s}
+          x={x}
+          y={item.elevationCm}
+          z={y}
+          w={w}
+          h={item.heightCm}
+          d={d}
+          radius={0.9}
+          material={mats.graniteDark}
+        />
+      );
+    }
+
+    case 'microwave': {
+      const elev = item.elevationCm;
+      const frontX = x + w;
+      return (
+        <>
+          <RBoxCM
+            structure={s}
+            x={x + 1}
+            y={elev + 1}
+            z={y + 1}
+            w={w - 2}
+            h={item.heightCm - 1}
+            d={d - 2}
+            radius={1.6}
+            material={mats.brushedSteel}
+          />
+          <BoxCM
+            structure={s}
+            x={frontX - 1}
+            y={elev + 5}
+            z={y + 3}
+            w={0.9}
+            h={item.heightCm - 10}
+            d={d - 17}
+            material={mats.screen}
+            castShadow={false}
+          />
+          <BoxCM
+            structure={s}
+            x={frontX - 1}
+            y={elev + 5}
+            z={y + d - 12}
+            w={0.9}
+            h={item.heightCm - 10}
+            d={9}
+            material={mats.blackPlastic}
+            castShadow={false}
+          />
+          <BoxCM
+            structure={s}
+            x={frontX - 0.1}
+            y={elev + 7}
+            z={y + 6}
+            w={0.9}
+            h={item.heightCm - 14}
+            d={2}
+            material={mats.chrome}
+            castShadow={false}
+          />
+        </>
+      );
+    }
+
+    case 'airFryer': {
+      const elev = item.elevationCm;
+      const frontX = x + w;
+      return (
+        <>
+          <RBoxCM
+            structure={s}
+            x={x + 2}
+            y={elev + 1}
+            z={y + 2}
+            w={w - 4}
+            h={item.heightCm - 1}
+            d={d - 4}
+            radius={6}
+            material={mats.blackPlastic}
+          />
+          <RBoxCM
+            structure={s}
+            x={frontX - 2}
+            y={elev + 4}
+            z={y + 4}
+            w={2}
+            h={item.heightCm - 10}
+            d={d - 8}
+            radius={1.4}
+            material={mats.metalDark}
+          />
+          <BoxCM
+            structure={s}
+            x={frontX}
+            y={elev + 15}
+            z={y + d / 2 - 7}
+            w={2}
+            h={3}
+            d={14}
+            material={mats.chrome}
+            castShadow={false}
+          />
+          <CylCM
+            structure={s}
+            cx={x + w / 2}
+            y={elev + item.heightCm - 0.5}
+            cz={y + d / 2}
+            rTop={3.2}
+            rBot={3.6}
+            h={1.2}
+            material={mats.brushedSteel}
+            segs={20}
+            castShadow={false}
+          />
+        </>
+      );
+    }
+
     case 'island': {
       const sink = meta.sink as {
         offsetX: number;
         offsetY: number;
         radius: number;
         innerRadius: number;
+        bowlDepth: number;
         faucet: { offsetY: number; radiusTop: number; radiusBottom: number; height: number };
       };
       const cooktop = meta.cooktop as {
@@ -960,11 +997,17 @@ function renderItem(
       const baseInset = meta.baseInset as number;
       const baseHeight = meta.baseHeight as number;
       const topThickness = meta.topThickness as number;
+      const baseMargin = baseInset / 2;
+      const baseX = x + baseMargin;
       const baseW = w - baseInset;
-      const baseD = d - 1;
+      const baseZ = y;
+      const baseD = d - baseMargin;
       const cx = x + sink.offsetX;
       const cz = y + sink.offsetY;
       const topY = baseHeight + topThickness;
+      const sinkHoleRadius = sink.radius - 0.5;
+      const basinBottomRadius = sink.innerRadius - 2;
+      const basinDepth = sink.bowlDepth;
       const ctX = x + (w - cooktop.widthX) / 2;
       const ctZ = y + d - cooktop.marginFromEnd - cooktop.depthY;
       const faucetX = x + sink.offsetX;
@@ -983,79 +1026,104 @@ function renderItem(
           {/* base branca + revestimento de azulejo nas faces */}
           <RBoxCM
             structure={s}
-            x={x + 0.4}
+            x={baseX + 0.4}
             y={0}
-            z={y + 0.9}
+            z={baseZ + 0.4}
             w={baseW - 0.8}
-            h={baseHeight}
-            d={baseD - 0.4}
+            h={baseHeight - basinDepth}
+            d={baseD - 0.8}
             radius={0.6}
             material={mats.whitePlastic}
           />
           <TiledPlane
             structure={s}
-            at={[x + 0.15, baseHeight / 2, y + d / 2]}
+            at={[baseX + 0.15, baseHeight / 2, baseZ + baseD / 2]}
             rotation={[0, -Math.PI / 2, 0]}
-            width={d - 2.2}
+            width={baseD - 1.2}
             height={baseHeight}
             tile={ISLAND_TILE}
             material={mats.islandTile}
           />
           <TiledPlane
             structure={s}
-            at={[x + baseW + 0.15, baseHeight / 2, y + d / 2]}
+            at={[baseX + baseW - 0.15, baseHeight / 2, baseZ + baseD / 2]}
             rotation={[0, Math.PI / 2, 0]}
-            width={d - 2.2}
+            width={baseD - 1.2}
             height={baseHeight}
             tile={ISLAND_TILE}
             material={mats.islandTile}
           />
           <TiledPlane
             structure={s}
-            at={[x + baseW / 2, baseHeight / 2, y + d - 0.15]}
-            width={baseW - 0.6}
+            at={[baseX + baseW / 2, baseHeight / 2, baseZ + baseD - 0.15]}
+            width={baseW - 0.8}
             height={baseHeight}
             tile={ISLAND_TILE}
             material={mats.islandTile}
           />
           <TiledPlane
             structure={s}
-            at={[x + baseW / 2, baseHeight / 2, y + 0.15]}
+            at={[baseX + baseW / 2, baseHeight / 2, baseZ + 0.15]}
             rotation={[0, Math.PI, 0]}
-            width={baseW - 0.6}
+            width={baseW - 0.8}
             height={baseHeight}
             tile={ISLAND_TILE}
             material={mats.islandTile}
           />
 
-          {/* tampo de granito */}
-          <RBoxCM
+          {/* tampo de granito com furo para a cuba */}
+          <IslandTopMesh
+            item={item}
             structure={s}
-            x={x}
-            y={baseHeight}
-            z={y}
-            w={w}
-            h={topThickness}
-            d={d}
-            radius={0.9}
             material={mats.graniteDark}
+            baseHeight={baseHeight}
+            thickness={topThickness}
+            hole={{ cx, cz, radius: sinkHoleRadius }}
           />
 
-          {/* cuba inox embutida */}
+          {/* cuba inox embutida com profundidade */}
           <mesh
-            position={[toWorldX(s, cx), toWorldY(topY + 0.2), toWorldZ(s, cz)]}
+            position={[toWorldX(s, cx), toWorldY(topY - basinDepth / 2), toWorldZ(s, cz)]}
+            receiveShadow
+          >
+            <cylinderGeometry
+              args={[
+                cm(sinkHoleRadius),
+                cm(basinBottomRadius),
+                cm(basinDepth),
+                48,
+                1,
+                true,
+              ]}
+            />
+            <primitive object={mats.sinkBowl} attach="material" />
+          </mesh>
+          <mesh
+            position={[toWorldX(s, cx), toWorldY(topY - basinDepth), toWorldZ(s, cz)]}
+            rotation={[-Math.PI / 2, 0, 0]}
+            receiveShadow
+          >
+            <circleGeometry args={[cm(basinBottomRadius), 48]} />
+            <primitive object={mats.sinkBowl} attach="material" />
+          </mesh>
+          <CylCM
+            structure={s}
+            cx={cx}
+            y={topY - basinDepth}
+            cz={cz}
+            rTop={2.2}
+            rBot={2.2}
+            h={0.25}
+            material={mats.chrome}
+            segs={18}
+            castShadow={false}
+          />
+          <mesh
+            position={[toWorldX(s, cx), toWorldY(topY + 0.1), toWorldZ(s, cz)]}
             rotation={[Math.PI / 2, 0, 0]}
           >
             <torusGeometry args={[cm(sink.radius), cm(0.55), 8, 44]} />
             <primitive object={mats.chrome} attach="material" />
-          </mesh>
-          <mesh
-            position={[toWorldX(s, cx), toWorldY(topY + 0.16), toWorldZ(s, cz)]}
-            rotation={[-Math.PI / 2, 0, 0]}
-            receiveShadow
-          >
-            <circleGeometry args={[cm(sink.radius - 0.2), 48]} />
-            <primitive object={mats.sinkBowl} attach="material" />
           </mesh>
 
           {/* torneira goivete cromada */}
@@ -1110,28 +1178,18 @@ function renderItem(
             material={mats.screen}
           />
           {cooktop.burners.map((burner) => (
-            <Burner
-              key={burner.dx}
-              s={s}
-              mats={mats}
-              cx={ctX + burner.dx}
-              y={topY + cooktop.thickness + 0.2}
-              cz={ctZ + cooktop.depthY / 2}
-              radius={burner.radius}
-            />
-          ))}
-          {[ctX + 14, ctX + 36].map((kx) => (
             <mesh
-              key={kx}
+              key={burner.dx}
               position={[
-                toWorldX(s, kx),
-                toWorldY(topY + cooktop.thickness + 1.6),
-                toWorldZ(s, ctZ + cooktop.depthY - 3),
+                toWorldX(s, ctX + burner.dx),
+                toWorldY(topY + cooktop.thickness + 0.06),
+                toWorldZ(s, ctZ + cooktop.depthY / 2),
               ]}
+              rotation={[Math.PI / 2, 0, 0]}
               castShadow={false}
             >
-              <cylinderGeometry args={[cm(2.1), cm(2.3), cm(2.2), 20]} />
-              <primitive object={mats.chrome} attach="material" />
+              <torusGeometry args={[cm(burner.radius), cm(0.16), 6, 32]} />
+              <primitive object={mats.brushedSteel} attach="material" />
             </mesh>
           ))}
         </>
@@ -1328,7 +1386,7 @@ function renderItem(
             h={topThickness}
             d={d}
             radius={1.8}
-            material={mats.tableMustard}
+            material={mats.woodOakH}
           />
           {[x + 6.5, x + w - 8.5].map((lx) => (
             <BoxCM
@@ -1428,17 +1486,6 @@ function renderItem(
           ))}
           <RBoxCM
             structure={s}
-            x={x}
-            y={0}
-            z={headZ - 4}
-            w={w}
-            h={88}
-            d={4}
-            radius={2}
-            material={mats.woodOak}
-          />
-          <RBoxCM
-            structure={s}
             x={x + 1}
             y={10}
             z={y + 1}
@@ -1468,7 +1515,7 @@ function renderItem(
             h={5}
             d={d - 68}
             radius={4}
-            material={mats.fabricBlanket}
+            material={mats.fabricBedBlanket}
           />
           <RBoxCM
             structure={s}
@@ -1479,7 +1526,7 @@ function renderItem(
             h={16}
             d={d - 72}
             radius={1}
-            material={mats.fabricBlanket}
+            material={mats.fabricBedBlanket}
           />
           <RBoxCM
             structure={s}
@@ -1490,7 +1537,7 @@ function renderItem(
             h={16}
             d={d - 72}
             radius={1}
-            material={mats.fabricBlanket}
+            material={mats.fabricBedBlanket}
           />
           <RBoxCM
             structure={s}
@@ -1501,7 +1548,7 @@ function renderItem(
             h={17}
             d={2.4}
             radius={1}
-            material={mats.fabricBlanket}
+            material={mats.fabricBedBlanket}
           />
           <mesh
             position={[toWorldX(s, x + w / 2), toWorldY(51.6), toWorldZ(s, y + d - 66.5)]}
@@ -1509,7 +1556,7 @@ function renderItem(
             castShadow
           >
             <cylinderGeometry args={[cm(3), cm(3), cm(w - 5), 24]} />
-            <primitive object={mats.fabricBlanket} attach="material" />
+            <primitive object={mats.fabricBedBlanket} attach="material" />
           </mesh>
           <mesh
             position={[toWorldX(s, x + w / 2), toWorldY(50.8), toWorldZ(s, y + d - 62)]}
@@ -1804,15 +1851,26 @@ function renderItem(
       const legHeight = meta.legHeight as number;
       const topY = meta.topY as number;
       const topThickness = meta.topThickness as number;
+      const legInset = meta.legInset as number;
+      const cornerRadius = meta.cornerRadius as number;
       return (
         <>
-          <DeskMesh item={item} structure={s} material={mats.woodOakH} />
+          <RBoxCM
+            structure={s}
+            x={x}
+            y={topY}
+            z={y}
+            w={w}
+            h={topThickness}
+            d={d}
+            radius={cornerRadius}
+            material={mats.woodOakH}
+          />
           {[
-            [x + 6, y + 6],
-            [x + 6, y + (meta.extDepth as number) - 8],
-            [x + w - 6, y + 6],
-            [x + w - 6, y + (meta.mainDepth as number) - 6],
-            [x + (meta.extWidth as number) + 3, y + (meta.mainDepth as number) - 6],
+            [x + legInset, y + legInset],
+            [x + w - legInset, y + legInset],
+            [x + legInset, y + d - legInset],
+            [x + w - legInset, y + d - legInset],
           ].map(([px, pz], index) => (
             <CylCM
               key={index}
@@ -1830,9 +1888,9 @@ function renderItem(
           {/* notebook */}
           <RBoxCM
             structure={s}
-            x={x + 80}
+            x={x + 48}
             y={topY + topThickness - 0.2}
-            z={y + 20}
+            z={y + 16}
             w={38}
             h={1.3}
             d={25}
@@ -1841,9 +1899,9 @@ function renderItem(
           />
           <RBoxCM
             structure={s}
-            x={x + 88}
+            x={x + 56}
             y={topY + topThickness + 1.1}
-            z={y + 23}
+            z={y + 19}
             w={22}
             h={0.15}
             d={11}
@@ -1853,9 +1911,9 @@ function renderItem(
           />
           <group
             position={[
-              toWorldX(s, x + 99),
+              toWorldX(s, x + 67),
               toWorldY(topY + topThickness + 11.4),
-              toWorldZ(s, y + 21.5),
+              toWorldZ(s, y + 17.5),
             ]}
             rotation={[-0.24, 0, 0]}
           >
@@ -1875,7 +1933,7 @@ function renderItem(
           {/* caneca e livros */}
           <CylCM
             structure={s}
-            cx={x + 62}
+            cx={x + 30}
             y={topY + topThickness}
             cz={y + 28}
             rTop={3.6}
@@ -1886,9 +1944,9 @@ function renderItem(
           />
           <RBoxCM
             structure={s}
-            x={x + 126}
+            x={x + 94}
             y={topY + topThickness}
-            z={y + 35}
+            z={y + 25}
             w={18}
             h={2.6}
             d={13}
@@ -1897,9 +1955,9 @@ function renderItem(
           />
           <RBoxCM
             structure={s}
-            x={x + 127.2}
+            x={x + 95.2}
             y={topY + topThickness + 2.6}
-            z={y + 36}
+            z={y + 26}
             w={16}
             h={2.2}
             d={11.5}
@@ -1992,7 +2050,7 @@ function renderItem(
             h={seatHeight + 3}
             d={seatDepth}
             radius={3.8}
-            material={mats.fabricChair}
+            material={mats.fabricPillowWhite}
           />
           <RBoxCM
             structure={s}
@@ -2003,7 +2061,7 @@ function renderItem(
             h={backHeight - 4}
             d={8}
             radius={4}
-            material={mats.fabricChair}
+            material={mats.fabricPillowWhite}
           />
           <RBoxCM
             structure={s}

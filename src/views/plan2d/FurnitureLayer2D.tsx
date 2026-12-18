@@ -140,7 +140,7 @@ function renderFurniture(item: ResolvedFurniture, layout: ResolvedLayout) {
             fontSize={10}
             fontWeight={700}
           >
-            Cooktop 2b
+            Cooktop indução
           </text>
           <text
             x={x + w + 6}
@@ -378,20 +378,88 @@ function renderFurniture(item: ResolvedFurniture, layout: ResolvedLayout) {
             y={y + d / 2 - 3}
             fill="#0f172a"
             textAnchor="middle"
-            fontSize={10}
+            fontSize={9.5}
             fontWeight={700}
           >
-            Balcão
+            Gaveteiro
           </text>
           <text
             x={x + w / 2}
             y={y + d / 2 + 9}
             fill="#059669"
             textAnchor="middle"
-            fontSize={9.5}
+            fontSize={9}
             fontWeight={600}
           >
             {fmt(d)}×{fmt(w)}
+          </text>
+        </>
+      );
+
+    case 'kitchenCountertop':
+      return (
+        <rect
+          x={x}
+          y={y}
+          width={w}
+          height={d}
+          rx={3}
+          fill="#94a3b8"
+          fillOpacity={0.18}
+          stroke="#475569"
+          strokeWidth={1.6}
+          strokeDasharray="5 2"
+        />
+      );
+
+    case 'microwave':
+      return (
+        <>
+          <rect
+            x={x}
+            y={y}
+            width={w}
+            height={d}
+            rx={3}
+            fill="#e4e4e7"
+            stroke="#3f3f46"
+            strokeWidth={1.8}
+          />
+          <text
+            x={x + w / 2}
+            y={y + d / 2 + 2.5}
+            fill="#3f3f46"
+            textAnchor="middle"
+            fontSize={7.5}
+            fontWeight={700}
+          >
+            Micro-ondas
+          </text>
+        </>
+      );
+
+    case 'airFryer':
+      return (
+        <>
+          <rect
+            x={x}
+            y={y}
+            width={w}
+            height={d}
+            rx={5}
+            fill="#3f3f46"
+            stroke="#18181b"
+            strokeWidth={1.8}
+          />
+          <text
+            x={x + w / 2}
+            y={y + d / 2 + 2.5}
+            fill="#f4f4f5"
+            textAnchor="middle"
+            fontSize={7.5}
+            fontWeight={700}
+          >
+            Air fryer
           </text>
         </>
       );
@@ -534,8 +602,8 @@ function renderFurniture(item: ResolvedFurniture, layout: ResolvedLayout) {
             width={w}
             height={d}
             rx={6}
-            fill="#eef2ff"
-            stroke="#4338ca"
+            fill="#f5efe6"
+            stroke="#a1886f"
             strokeWidth={2.5}
           />
           <rect
@@ -544,8 +612,8 @@ function renderFurniture(item: ResolvedFurniture, layout: ResolvedLayout) {
             width={16}
             height={d - 4}
             rx={4}
-            fill="#e0e7ff"
-            stroke="#818cf8"
+            fill="#ebe0d0"
+            stroke="#c4b29a"
             strokeWidth={1.5}
           />
           <rect
@@ -554,8 +622,8 @@ function renderFurniture(item: ResolvedFurniture, layout: ResolvedLayout) {
             width={w - 4}
             height={14}
             rx={3}
-            fill="#e0e7ff"
-            stroke="#818cf8"
+            fill="#ebe0d0"
+            stroke="#c4b29a"
             strokeWidth={1.5}
           />
           <rect
@@ -564,14 +632,14 @@ function renderFurniture(item: ResolvedFurniture, layout: ResolvedLayout) {
             width={w - 4}
             height={14}
             rx={3}
-            fill="#e0e7ff"
-            stroke="#818cf8"
+            fill="#ebe0d0"
+            stroke="#c4b29a"
             strokeWidth={1.5}
           />
           <text
             x={cushionX}
             y={cushionY - 4}
-            fill="#312e81"
+            fill="#5c4b3a"
             textAnchor="middle"
             fontSize={13}
             fontWeight={700}
@@ -581,7 +649,7 @@ function renderFurniture(item: ResolvedFurniture, layout: ResolvedLayout) {
           <text
             x={cushionX}
             y={cushionY + 12}
-            fill="#4f46e5"
+            fill="#8a7560"
             textAnchor="middle"
             fontSize={10.5}
             fontWeight={600}
@@ -603,8 +671,8 @@ function renderFurniture(item: ResolvedFurniture, layout: ResolvedLayout) {
             width={w}
             height={d}
             rx={6}
-            fill="#fef08a"
-            stroke="#ca8a04"
+            fill="#e6ccb2"
+            stroke="#8b5e3c"
             strokeWidth={2.4}
           />
           <rect
@@ -613,8 +681,8 @@ function renderFurniture(item: ResolvedFurniture, layout: ResolvedLayout) {
             width={w - 8}
             height={d - 20}
             rx={3}
-            fill="#fef9c3"
-            stroke="#eab308"
+            fill="#f3e4d4"
+            stroke="#b08968"
             strokeWidth={1.2}
           />
           <rect
@@ -623,7 +691,7 @@ function renderFurniture(item: ResolvedFurniture, layout: ResolvedLayout) {
             width={w - 6}
             height={4}
             rx={1}
-            fill="#a16207"
+            fill="#7f5d3b"
           />
           <rect
             x={x + 3}
@@ -631,7 +699,7 @@ function renderFurniture(item: ResolvedFurniture, layout: ResolvedLayout) {
             width={w - 6}
             height={4}
             rx={1}
-            fill="#a16207"
+            fill="#7f5d3b"
           />
           {[
             [x + 6, y + 4],
@@ -639,12 +707,12 @@ function renderFurniture(item: ResolvedFurniture, layout: ResolvedLayout) {
             [x + 6, y + d - 4],
             [x + w - 6, y + d - 4],
           ].map(([cx, cy], index) => (
-            <circle key={index} cx={cx} cy={cy} r={2.3} fill="#854d0e" />
+            <circle key={index} cx={cx} cy={cy} r={2.3} fill="#543927" />
           ))}
           <text
             x={midX}
             y={midY}
-            fill="#713f12"
+            fill="#5b3a1e"
             textAnchor="middle"
             dominantBaseline="middle"
             fontSize={10}
@@ -828,49 +896,22 @@ function renderFurniture(item: ResolvedFurniture, layout: ResolvedLayout) {
       );
 
     case 'desk': {
-      const mainWidth = meta.mainWidth as number;
-      const mainDepth = meta.mainDepth as number;
-      const extWidth = meta.extWidth as number;
-      const extDepth = meta.extDepth as number;
-      const rMain = meta.rMain as number;
-      const rExt = meta.rExt as number;
-      const deskMainX = x + w - mainWidth;
-      const deskExtX = x;
-      const xEnd = x + w;
-      const y0 = y;
-
-      const deskPath = [
-        `M ${deskExtX} ${y0}`,
-        `L ${xEnd} ${y0}`,
-        `L ${xEnd} ${y0 + mainDepth}`,
-        `L ${deskMainX + rMain} ${y0 + mainDepth}`,
-        `Q ${deskMainX} ${y0 + mainDepth} ${deskMainX} ${y0 + mainDepth - rMain}`,
-        `L ${deskMainX} ${y0 + extDepth}`,
-        `L ${deskExtX + rExt} ${y0 + extDepth}`,
-        `Q ${deskExtX} ${y0 + extDepth} ${deskExtX} ${y0 + extDepth - rExt}`,
-        'Z',
-      ].join(' ');
-
+      const cornerRadius = (meta.cornerRadius as number | undefined) ?? 0;
       return (
         <>
-          <path
-            d={deskPath}
+          <rect
+            x={x}
+            y={y}
+            width={w}
+            height={d}
+            rx={cornerRadius}
             fill="#e0f2fe"
             stroke="#0284c7"
             strokeWidth={2.2}
           />
-          <line
-            x1={deskMainX}
-            y1={y0 + 2}
-            x2={deskMainX}
-            y2={y0 + extDepth - 1}
-            stroke="#38bdf8"
-            strokeWidth={1.2}
-            strokeDasharray="3,2"
-          />
           <text
-            x={deskMainX + mainWidth / 2}
-            y={y0 + 23}
+            x={x + w / 2}
+            y={y + 19}
             fill="#075985"
             textAnchor="middle"
             fontSize={12}
@@ -879,24 +920,14 @@ function renderFurniture(item: ResolvedFurniture, layout: ResolvedLayout) {
             Bancada
           </text>
           <text
-            x={deskMainX + mainWidth / 2}
-            y={y0 + 38}
+            x={x + w / 2}
+            y={y + 32}
             fill="#0369a1"
             textAnchor="middle"
             fontSize={10.5}
             fontWeight={600}
           >
-            {fmt(mainWidth)} × {fmt(mainDepth)} cm
-          </text>
-          <text
-            x={deskExtX + extWidth / 2}
-            y={y0 + 20}
-            fill="#0369a1"
-            textAnchor="middle"
-            fontSize={9.5}
-            fontWeight={700}
-          >
-            {fmt(extWidth)}×{fmt(extDepth)}
+            {fmt(w)} × {fmt(d)} cm
           </text>
         </>
       );
@@ -913,7 +944,7 @@ function renderFurniture(item: ResolvedFurniture, layout: ResolvedLayout) {
             width={50}
             height={42}
             rx={10}
-            fill="#f1f5f9"
+            fill="#ffffff"
             stroke="#334155"
             strokeWidth={2}
           />
@@ -923,7 +954,7 @@ function renderFurniture(item: ResolvedFurniture, layout: ResolvedLayout) {
             width={42}
             height={8}
             rx={4}
-            fill="#cbd5e1"
+            fill="#ffffff"
             stroke="#334155"
             strokeWidth={1.6}
           />
